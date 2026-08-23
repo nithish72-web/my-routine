@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card-bg: rgba(18, 20, 29, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      
+      --accent-trading: #10b981;
+      --accent-trading-glow: rgba(16, 185, 129, 0.18);
+      
+      --accent-college: #64748b;
+      --accent-college-glow: rgba(100, 116, 139, 0.15);
+      
+      --accent-agency: #6366f1;
+      --accent-agency-glow: rgba(99, 102, 241, 0.2);
+      
+      --accent-routine: #eab308;
+      --accent-routine-glow: rgba(234, 179, 8, 0.15);
+
+      --active-pulse: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 40%, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .progress-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      border-radius: 99px;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .date-badge {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .routine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      position: relative;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      overflow: hidden;
+    }
+
+    .task-card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .task-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+
+    .category-trading::before { background: var(--accent-trading); }
+    .category-college::before { background: var(--accent-college); }
+    .category-agency::before { background: var(--accent-agency); }
+    .category-routine::before { background: var(--accent-routine); }
+
+    .task-card.active-slot {
+      border-color: var(--active-pulse);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+    }
+
+    .active-indicator {
+      display: none;
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--active-pulse);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      animation: pulse 2s infinite;
+    }
+
+    .task-card.active-slot .active-indicator {
+      display: inline-block;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .checkbox-wrapper {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .custom-checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .task-card.completed .custom-checkbox {
+      background: var(--accent-trading);
+      border-color: var(--accent-trading);
+    }
+
+    .custom-checkbox svg {
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .task-card.completed .custom-checkbox svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .task-card.completed {
+      opacity: 0.55;
+      background: rgba(18, 20, 29, 0.4);
+    }
+
+    .task-card.completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .task-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .task-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .badge-trading { background: var(--accent-trading-glow); color: #34d399; }
+    .badge-college { background: var(--accent-college-glow); color: #94a3b8; }
+    .badge-agency { background: var(--accent-agency-glow); color: #818cf8; }
+    .badge-routine { background: var(--accent-routine-glow); color: #facc15; }
+
+    .task-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .task-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div class="title-group">
+          <h1>Execution Terminal</h1>
+          <p>Trading × Agency × B.Tech Routine</p>
+        </div>
+        <div class="clock" id="liveClock">00:00:00</div>
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-meta">
+          <span>Daily Completion</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="date-badge" id="currentDate">Mon, Jan 1</div>
+        <button class="reset-btn" onclick="resetRoutine()">Reset Day</button>
+      </div>
+    </header>
+
+    <main class="routine-list" id="routineList">
+      <!-- Items generated dynamically -->
+    </main>
+  </div>
+
+  <script>
+    const routineData = [
+      {
+        id: "block-1",
+        start: "05:45",
+        end: "06:15",
+        category: "routine",
+        categoryLabel: "Routine",
+        title: "Wake Up & Reset",
+        desc: "Hydrate, freshen up, clear mental fog before morning execution."
+      },
+      {
+        id: "block-2",
+        start: "06:15",
+        end: "06:55",
+        category: "trading",
+        categoryLabel: "Trading",
+        title: "Trading Prep & GTT Orders",
+        desc: "Scan pre-market levels, define alerts, place automated GTT/limit entries."
+      },
+      {
+        id: "block-3",
+        start: "07:00",
+        end: "16:30",
+        category: "college",
+        categoryLabel: "College",
+        title: "B.Tech & Commute (Blackout)",
+        desc: "Classes & travel. Clear assignments on-campus; keep charts closed."
+      },
+      {
+        id: "block-4",
+        start: "16:30",
+        end: "17:15",
+        category: "routine",
+        categoryLabel: "Reset",
+        title: "Return & Decompress",
+        desc: "Snack, quick refresh, transition context into business operations."
+      },
+      {
+        id: "block-5",
+        start: "17:15",
+        end: "18:00",
+        category: "trading",
+        categoryLabel: "Trading",
+        title: "Trade Log & Market Review",
+        desc: "Journal triggered orders, record daily P&L, inspect swing setups."
+      },
+      {
+        id: "block-6",
+        start: "18:00",
+        end: "20:30",
+        category: "agency",
+        categoryLabel: "Agency",
+        title: "Agency Block 1: Revenue & Outreach",
+        desc: "Discovery calls, sales pitches, sending cold DMs/emails, lead follow-ups."
+      },
+      {
+        id: "block-7",
+        start: "20:30",
+        end: "21:30",
+        category: "routine",
+        categoryLabel: "Break",
+        title: "Dinner & Disconnect",
+        desc: "Dinner, walk, recharge with zero active screens."
+      },
+      {
+        id: "block-8",
+        start: "21:30",
+        end: "23:45",
+        category: "agency",
+        categoryLabel: "Agency",
+        title: "Agency Block 2: Deep Fulfillment",
+        desc: "Ad optimization, copy & creative generation, SOPs, system building."
+      },
+      {
+        id: "block-9",
+        start: "23:45",
+        end: "24:00",
+        category: "routine",
+        categoryLabel: "Audit",
+        title: "Daily Audit & Tomorrow Plan",
+        desc: "Review daily metrics and pin top 3 goals for tomorrow morning."
+      }
+    ];
+
+    const STORAGE_KEY = "daily_routine_state_v1";
+    const DATE_KEY = "daily_routine_date_v1";
+
+    function getTodayString() {
+      const now = new Date();
+      return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    }
+
+    function loadSavedState() {
+      const savedDate = localStorage.getItem(DATE_KEY);
+      const today = getTodayString();
+
+      // Auto-reset if new day
+      if (savedDate !== today) {
+        localStorage.setItem(DATE_KEY, today);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({}));
+        return {};
+      }
+
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    let completionState = loadSavedState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completionState));
+      updateProgress();
+    }
+
+    function toggleTask(id) {
+      completionState[id] = !completionState[id];
+      saveState();
+      renderTasks();
+    }
+
+    function resetRoutine() {
+      if (confirm("Reset all checkmarks for today?")) {
+        completionState = {};
+        saveState();
+        renderTasks();
+      }
+    }
+
+    function updateProgress() {
+      const total = routineData.length;
+      const completed = routineData.filter(item => completionState[item.id]).length;
+      const percent = Math.round((completed / total) * 100);
+
+      document.getElementById("progressBar").style.width = percent + "%";
+      document.getElementById("progressPercent").innerText = `${percent}% (${completed}/${total})`;
+    }
+
+    function timeToMinutes(timeStr) {
+      const [h, m] = timeStr.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function isCurrentSlot(startStr, endStr) {
+      const now = new Date();
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      const startMin = timeToMinutes(startStr);
+      let endMin = timeToMinutes(endStr);
+
+      if (endStr === "24:00") endMin = 24 * 60;
+
+      return currentMinutes >= startMin && currentMinutes < endMin;
+    }
+
+    function renderTasks() {
+      const container = document.getElementById("routineList");
+      container.innerHTML = "";
+
+      routineData.forEach(item => {
+        const isDone = !!completionState[item.id];
+        const isActive = isCurrentSlot(item.start, item.end);
+
+        const card = document.createElement("div");
+        card.className = `task-card category-${item.category} ${isDone ? "completed" : ""} ${isActive ? "active-slot" : ""}`;
+        card.onclick = () => toggleTask(item.id);
+
+        card.innerHTML = `
+          <div class="active-indicator">Current Slot</div>
+          <div class="checkbox-wrapper">
+            <div class="custom-checkbox">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+          <div class="task-content">
+            <div class="task-header">
+              <span class="task-time">${item.start} – ${item.end}</span>
+              <span class="task-badge badge-${item.category}">${item.categoryLabel}</span>
+            </div>
+            <div class="task-title">${item.title}</div>
+            <div class="task-desc">${item.desc}</div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClock").innerText = now.toLocaleTimeString([], { 
+        hour: '2-digit', 
+        minute: '2-digit', 
+        second: '2-digit',
+        hour12: false 
+      });
+
+      document.getElementById("currentDate").innerText = now.toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    // Auto-refresh active slot indicators every 60s
+    setInterval(() => {
+      renderTasks();
+    }, 60000);
+
+    // Run clock
+    setInterval(updateClock, 1000);
+    updateClock();
+    renderTasks();
+  </script>
+</body>
+</html>
